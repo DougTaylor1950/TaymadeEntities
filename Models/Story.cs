@@ -344,7 +344,19 @@ namespace TaymadeEntities.Models
         [ForeignKey("IDAuthor")]
         public Author? AuthorItem
         {
-            get => authorItem;
+            get
+            { 
+                if (authorItem == null)
+                {
+                    if (IDAuthor != null && IDAuthor > 0)
+                    {
+                        authorItem = DataController.AuthorList.FirstOrDefault(x => x.Id == IDAuthor);
+                    }
+                }
+                //this.RaisePropertyChanged(nameof(AuthorItem));
+                return authorItem;
+            }
+
             set
             {
                 this.RaiseAndSetIfChanged(ref authorItem, value);
@@ -360,7 +372,8 @@ namespace TaymadeEntities.Models
 
                 if (authorItem != null && authorItem.Id != 1)
                 {
-                    
+                    this.iDAuthor = authorItem.Id;
+
                     StoryAuthor? storyAuthor = DataController.StoryController.GetAuthorById(authorItem.Id);
                     if (storyAuthor == null)
                     {

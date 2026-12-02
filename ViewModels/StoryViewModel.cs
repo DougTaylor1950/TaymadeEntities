@@ -187,6 +187,7 @@ namespace TaymadeEntities.ViewModels
         private StorySeries currentSeries;
         private ObservableCollection<Story> selectedStoryList;
         private StoryCast currentCastMember;
+        private int currentAuthorIndex;
         #endregion Fields
 
         #region Constructors
@@ -374,19 +375,33 @@ namespace TaymadeEntities.ViewModels
                     if (storyAuthor != null)
                     {
                         CurrentStory?.IDAuthor = storyAuthor.AuthorId;
-
+                        CurrentStory?.AuthorItem = storyAuthor.Author;
+                        this.RaisePropertyChanged(nameof(CurrentStory.AuthorItem));
                     }
 
                 }
 
-                if (this.CurrentStory?.IDAuthor != null)
+                if (this.CurrentStory?.IDAuthor != null && this.CurrentStory.AuthorItem == null)
                 {
                     this.CurrentStory.AuthorItem = this.Authors.FirstOrDefault(x => x.Id == this.CurrentStory.IDAuthor);
                     this.RaisePropertyChanged(nameof(CurrentStory.AuthorItem));
+
+                    CurrentAuthorIndex = this.Authors.IndexOf(this.CurrentStory.AuthorItem);
                 }
+                
+                    Author author = this.Authors.FirstOrDefault(x => x.Id == this.CurrentStory.IDAuthor);
+                    CurrentAuthorIndex = this.Authors.IndexOf(author);
+                
+
 
                 //this.CreateNewHierachy(value);
             }
+        }
+
+        public int CurrentAuthorIndex
+        { 
+            get => currentAuthorIndex; 
+            set => this.RaiseAndSetIfChanged(ref currentAuthorIndex, value); 
         }
 
         public TaymadeEntities.Models.PhraseEntry? FieldPhrase { get; set; }
