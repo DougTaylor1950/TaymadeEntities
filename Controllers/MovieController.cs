@@ -248,6 +248,14 @@ namespace TaymadeEntities.Controllers
             return count;
         }
 
+        public int GetMovieCountByGenre(string? genre, string? subGenre = "")
+        {
+            
+            int count =  movieRepository.GetMovieCountByGenre(genre, subGenre);
+            
+            return count;
+        }
+
         /// <summary>
         /// </summary>
         /// <param name="id">The identifier.</param>
@@ -298,10 +306,10 @@ namespace TaymadeEntities.Controllers
         /// <remarks>
         ///   <created> 08/06/2026 08/06/2026 </created>
         /// </remarks>
-        public List<Movies>? GetMoviesByTitle(string? title)
+        public List<Movies>? GetMoviesByTitle(string? title, bool loadMovies = true)
         {
             if (!string.IsNullOrEmpty(title))
-                return movieRepository.GetMoviesByTitle(title)?.ToList();
+                return movieRepository.GetMoviesByTitle(title, loadMovies)?.ToList();
             else return null;
         }
 

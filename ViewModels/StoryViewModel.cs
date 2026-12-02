@@ -318,7 +318,8 @@ namespace TaymadeEntities.ViewModels
         {
             get
             {
-                authors = Models.DataController.AuthorList;
+                if (authors == null)
+                    authors = Models.DataController.AuthorList;
 
                 return authors;
             }
@@ -367,9 +368,21 @@ namespace TaymadeEntities.ViewModels
                 //        .OrderBy(x => x.StringId).Distinct(new WordHeadingsComparer()).ToList());
                 //}
 
+                if (this.CurrentStory?.Authors != null && this.CurrentStory?.Authors.Count > 0)
+                {
+                    StoryAuthor? storyAuthor = this.CurrentStory?.Authors.FirstOrDefault();
+                    if (storyAuthor != null)
+                    {
+                        CurrentStory?.IDAuthor = storyAuthor.AuthorId;
+
+                    }
+
+                }
+
                 if (this.CurrentStory?.IDAuthor != null)
                 {
                     this.CurrentStory.AuthorItem = this.Authors.FirstOrDefault(x => x.Id == this.CurrentStory.IDAuthor);
+                    this.RaisePropertyChanged(nameof(CurrentStory.AuthorItem));
                 }
 
                 //this.CreateNewHierachy(value);
@@ -527,7 +540,7 @@ namespace TaymadeEntities.ViewModels
                     }
                 }
             }
-            
+
         }
 
         public void CreateNewStory()
@@ -733,7 +746,7 @@ namespace TaymadeEntities.ViewModels
 
                             if (CurrentStory == null) return;
 
-                                if (fileInfo != null)
+                            if (fileInfo != null)
                             {
                                 CurrentStory.Added = DateTime.Now;
                                 CurrentStory.Creation = lastWriteTime;
@@ -793,8 +806,8 @@ namespace TaymadeEntities.ViewModels
                             heading.StoryId = CurrentStory.Id;
                             heading.Insert();
 
-                            
-                            
+
+
                             if (CurrentStory != null)
                             {
 
@@ -948,9 +961,9 @@ namespace TaymadeEntities.ViewModels
         public int CurrentColumnIndex { get; set; }
         public string CurrentColumnContent { get; internal set; }
         public bool WasText { get; private set; }
-        public StoryCast CurrentCastMember 
+        public StoryCast CurrentCastMember
         {
-            get => currentCastMember; 
+            get => currentCastMember;
             set => this.RaiseAndSetIfChanged(ref currentCastMember, value);
         }
         public ReactiveCommand<string?, Unit> DoAuthorSearchCommand { get; internal set; }
@@ -1005,7 +1018,7 @@ namespace TaymadeEntities.ViewModels
         public List<double>? AgeList { get; private set; }
         public List<string> RelationList { get; private set; }
 
-        public ReactiveCommand<Unit,Unit>? RefreshCastList { get; }
+        public ReactiveCommand<Unit, Unit>? RefreshCastList { get; }
         public string? CurrentRelationship { get; set; }
         public double? CurrentAge { get; set; }
         public bool RelationalVisible
@@ -2014,23 +2027,23 @@ namespace TaymadeEntities.ViewModels
                         if (extn == ".docx")
                         {
                             Models.DataController.StoryProperties.Macro = "";
-                            
+
                         }
                         else if (WasText)
                         {
                             Models.DataController.StoryProperties.Macro = "ToParagraphs";
-                           
+
                         }
                         else if (extn == ".doc")
                         {
                             Models.DataController.StoryProperties.Macro = "ToDocX";
-                            
+
 
                         }
                         else if (extn == ".txt" || extn == ".text")
                         {
                             Models.DataController.StoryProperties.Macro = "ToParagraphs";
-                            
+
                         }
                         WasText = false; // clear text flag, a new story will set it again if it starts as a text file
                         Models.DataController.StoryProperties.Save();
@@ -2048,8 +2061,8 @@ namespace TaymadeEntities.ViewModels
 
                         var result = Cli.Wrap(appPath)
                             .WithArguments(parameters);
-                        
-                        
+
+
 
                         await foreach (var cmdEvent in result.ListenAsync())
                         {
@@ -2318,7 +2331,7 @@ namespace TaymadeEntities.ViewModels
                                                     storyCast = Models.DataController.StoryController.GetStoryCastById(pkInt);
                                                     if (storyCast != null) CurrentStory.Cast.Add(storyCast);
                                                     //CurrentStory.RaisePropertyChanged("Cast");
-                                                    CurrentCastMember = storyCast; 
+                                                    CurrentCastMember = storyCast;
                                                     this.RaisePropertyChanged(nameof(CurrentCastMember));
                                                     this.RaisePropertyChanged(nameof(CurrentStory.Cast));
                                                 }
@@ -2518,7 +2531,7 @@ namespace TaymadeEntities.ViewModels
                                                 success = await CurrentStory.SaveAsync();
                                             }
                                         }
-                                        
+
 
                                         // check to see if there is a storydictionary file
                                         if (CurrentStory.StoryDictionary != null)
@@ -2526,7 +2539,7 @@ namespace TaymadeEntities.ViewModels
                                             try
                                             {
                                                 CurrentStory.StoryDictionary.LoadDictionary();
-                                                
+
 
                                             }
                                             catch (Exception)
@@ -3022,9 +3035,9 @@ namespace TaymadeEntities.ViewModels
             this.AuthorStoriesList = new ObservableCollection<Story>(tempList);
             authorStoriesList.DataContext = this;
             //this.Caller = authorStoriesList;
-            Window? main = Support.GetWindow() ;
+            Window? main = Support.GetWindow();
             if (main != null)
-            await authorStoriesList.ShowDialog(main);
+                await authorStoriesList.ShowDialog(main);
         }
         #endregion Methods
     }

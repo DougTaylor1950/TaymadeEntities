@@ -224,6 +224,25 @@ namespace TaymadeEntities.DAL.Classes
             return totalCount;
         }
 
+        public int GetMovieCountByGenre(string? genre, string? subGenre = "")
+        {
+            if (string.IsNullOrEmpty(genre)) return 0;
+            int totalCount = 0;
+            if (!string.IsNullOrEmpty(subGenre))
+            {
+                totalCount = _context.Movies
+                    .Where(m => _context.MovieGenre
+                    .Any(mg => mg.MovieId == m.Id && mg.Genre == genre && mg.SubGenre == subGenre))
+                    .Count();
+            }
+            else
+                totalCount =  _context.Movies
+                    .Where(m => _context.MovieGenre
+                        .Any(mg => mg.MovieId == m.Id && mg.Genre == genre))
+                    .Count();
+            return totalCount;
+        }
+
         public async Task<List<Movies>>? GetMoviesByGenreAsync(string? genre,
             string? subGenre = ""
             , int lastMovieId = 0
@@ -299,9 +318,9 @@ namespace TaymadeEntities.DAL.Classes
             return tempList;
         }
 
-        public List<Movies>? GetMoviesByTitle(string title)
+        public List<Movies>? GetMoviesByTitle(string title, bool loadMovies = true)
         {
-            return _context.GetMoviesbyTitle(title);
+            return _context.GetMoviesbyTitle(title,loadMovies);
         }
 
         public async Task<List<Movies>>? GetMoviesByTitleAsync(string title)

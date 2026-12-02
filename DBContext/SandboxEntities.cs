@@ -660,17 +660,21 @@ namespace TaymadeEntities.DBContext
             return tempList;
         }
 
-        public List<Movies> GetMoviesbyTitle(string stub)
+        public List<Movies> GetMoviesbyTitle(string stub, bool loadMovies = true)
         {
             if (!stub.Contains("%")) // if wild card not present then add wild cards
                 stub = '%' + stub.Trim() + '%';
 
             var retValue = this.Movies.FromSql($"GetMoviesByTitle {stub}")
                       .ToList();
-            foreach (var item in retValue)
+            if (loadMovies)
             {
-                item.Loaded = true; 
+                foreach (var item in retValue)
+                {
+                    item.Loaded = true;
+                }
             }
+            
 
             return retValue;
         }

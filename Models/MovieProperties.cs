@@ -62,7 +62,7 @@ namespace TaymadeEntities.Models
         public string? JSON { get; set; }
 
         /// <summary>
-        /// Gets or sets the LastMoveID.
+        /// Gets or sets the LastMovieID.
         /// </summary>
         public int? LastMoveID
         {
@@ -83,6 +83,8 @@ namespace TaymadeEntities.Models
         /// Gets or sets the LastSeries.
         /// </summary>
         public int? LastSeries { get; set; }
+
+        public int? LastPage { get; set; }
 
         /// <summary>
         /// Gets or sets the LastStoryId.

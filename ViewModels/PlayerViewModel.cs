@@ -1158,22 +1158,22 @@ namespace TaymadeEntities.ViewModels
         {
             if (initialised) return;
             Core.Initialize();
-            _libVlc = new LibVLC(new[] { "--verbose=2" });
+            _libVlc = new LibVLC();
 
-            writer = TextWriter.Synchronized(
-                new StreamWriter(
-                    new FileStream(@"C:\Nlog\vlc.log", FileMode.Append, FileAccess.Write, FileShare.ReadWrite))
-                { AutoFlush = true });
+            //writer = TextWriter.Synchronized(
+            //    new StreamWriter(
+            //        new FileStream(@"C:\Nlog\vlc.log", FileMode.Append, FileAccess.Write, FileShare.ReadWrite))
+            //    { AutoFlush = true });
 
-            _libVlc.Log += (sender, e) =>
-            {
-                if (e.Level < LogLevel.Notice)
-                {
-                    writer.WriteLine(
-                        $"{DateTime.Now:yyyy-MM-dd HH:mm:ss.fff} " +
-                        $"[{e.Level}] {e.Module}: {e.Message}");
-                }
-            };
+            //_libVlc.Log += (sender, e) =>
+            //{
+            //    if (e.Level < LogLevel.Notice)
+            //    {
+            //        writer.WriteLine(
+            //            $"{DateTime.Now:yyyy-MM-dd HH:mm:ss.fff} " +
+            //            $"[{e.Level}] {e.Module}: {e.Message}");
+            //    }
+            //};
 
             MediaPlayer = new MediaPlayer(_libVlc);
             MediaPlayer.EnableKeyInput = false;

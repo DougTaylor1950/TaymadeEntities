@@ -66,7 +66,7 @@ namespace TaymadeEntities.DAL.Interfaces
 
         List<Movies>? GetMoviesByInfo(string stub);
 
-        List<Movies>? GetMoviesByTitle(string title);
+        List<Movies>? GetMoviesByTitle(string title, bool loadMovies = true);
 
         Task<List<Movies>> GetMoviesByTitleAsync(string title);
 
@@ -91,6 +91,7 @@ namespace TaymadeEntities.DAL.Interfaces
 
         List<Movies>? GetMoviesBySeason(int id);
         Task<int> GetMovieCountByGenreAsync(string? genre, string? subGenre);
+        int GetMovieCountByGenre(string? genre, string? subGenre);
 
 
         #endregion Public Methods

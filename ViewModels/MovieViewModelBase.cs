@@ -3023,7 +3023,7 @@ namespace TaymadeEntities.ViewModels
             get => pageNumber;
             set => this.RaiseAndSetIfChanged(ref pageNumber, value);
         }
-        public DataGrid DgMovies { get;  set; }
+        public DataGrid DgMovies { get; set; }
 
 
 
@@ -3135,15 +3135,24 @@ namespace TaymadeEntities.ViewModels
 
         public async void GetPage()
         {
+            PageSize = pageSizeDefault;
             // check that pageNumber is above 1 and <= maxpages
             if (PageNumber == 0) return;
+            string? subPhraseCompKey = null;
+            if (CurrentSubPhrase != null) subPhraseCompKey = CurrentSubPhrase.COMPKEY;
+            MovieCount = DataController.MovieController.GetMovieCountByGenre(CurrentPhrase.COMPKEY, subPhraseCompKey);
+            TotalPages = (int)Math.Ceiling((double)MovieCount / pageSizeDefault);
 
-            PagedResult<Movies>? result = PagedResults.FirstOrDefault();
+            Window? window = Support.Support.GetWindow();
+
+            if (PagedResults == null) PagedResults = new List<PagedResult<Movies>>();
+
+            PagedResult<Movies>? result = PagedResults?.FirstOrDefault();
 
             if (result != null && PageNumber > result.TotalPages) return;
 
             // check if we have this page already
-            result = PagedResults.Where(p => p.PageNumber == PageNumber).FirstOrDefault();
+            result = PagedResults?.Where(p => p.PageNumber == PageNumber).FirstOrDefault();
 
             if (result != null)
             {
@@ -3151,17 +3160,23 @@ namespace TaymadeEntities.ViewModels
                 GroupInfo = MovieCount.ToString() + ": pages " + result.TotalPages.ToString()
                                 + " page " + result.PageNumber.ToString();
                 TotalPages = result.TotalPages;
+                Page = PageNumber;
             }
             else // we get the actual page
             {
-                Window? window = Support.Support.GetWindow();
+                
                 if (window != null)
                 {
                     window.Cursor = new Cursor(StandardCursorType.Wait);
                 }
                 LastMovieId = 1;  // set to one as we are going to use the offeset to get the correct page.
                 var tempList = await DataController.MovieController.GetMoviesByGenrePagedAsync(CurrentPhrase.COMPKEY, ""
-                          , LastMovieId, PageNumber.Value, PageSize, MovieCount);
+                          , LastMovieId, PageNumber.Value, pageSizeDefault, MovieCount);
+                if (DgMovies != null)
+                {
+                    DgMovies.LayoutUpdated += dgMovies_LayoutUpdated;
+                }
+
                 if (tempList != null)
                 {
                     foreach (var item in tempList.Items)
@@ -3174,22 +3189,32 @@ namespace TaymadeEntities.ViewModels
 
                     PagedResults.Add(tempList);
                 }
-
-                if (window != null)
-                {
-                    window.Cursor = Cursor.Default;
-                }
-
-                DoSortMovies();
-                if (DgMovies != null)
-                {
-                    DgMovies.LayoutUpdated += (s, e) =>
-                    {
-                        MoveToMovieIfInList(DgMovies);
-                    };
-                }
             }
+            if (window != null)
+            {
+                window.Cursor = Cursor.Default;
+            }
+            Page = PageNumber;
 
+            // save page used 
+            DataController.MovieProperties.LastPage = PageNumber;
+            DataController.MovieProperties.Save();
+
+            DoSortMovies();
+            CurrentMovie = GetLastSelectedMovie();
+
+            if (DgMovies != null)
+            {
+                DgMovies.LayoutUpdated += dgMovies_LayoutUpdated;
+            }
+        }
+
+        public void dgMovies_LayoutUpdated(object? sender, EventArgs e)
+        {
+            if (DgMovies == null) return;
+            DgMovies.LayoutUpdated -= dgMovies_LayoutUpdated;
+
+            DgMovies.ScrollIntoView(DgMovies.SelectedItem, null);
         }
 
         public async void PrevTranche()
@@ -3238,12 +3263,26 @@ namespace TaymadeEntities.ViewModels
             {
                 string? subPhraseCompKey = null;
                 if (CurrentSubPhrase != null) subPhraseCompKey = CurrentSubPhrase.COMPKEY;
-                MovieCount = await DataController.MovieController.GetMovieCountByGenreAsync(CurrentPhrase.COMPKEY, subPhraseCompKey);
+                MovieCount = DataController.MovieController.GetMovieCountByGenre(CurrentPhrase.COMPKEY, subPhraseCompKey);
+                TotalPages = (int)Math.Ceiling((double)MovieCount / PageSize);
+
                 GroupInfo = MovieCount.ToString();
 
                 LastMovieId = 0;
                 PageNumber = 1;
-                TotalPages = 1;
+                //TotalPages = 1;
+
+                if (DataController.MovieProperties.LastPage != null 
+                    && DataController.MovieProperties.LastPage >0)
+                {
+                    PageNumber = DataController.MovieProperties.LastPage;
+                    if (PageNumber > 1)
+                    {
+                        GetPage();
+                        return;
+                    }
+                }
+
                 PageSize = pageSizeDefault;
                 SeriesVisible = (CurrentPhrase.Id == "SER");
                 if (CurrentSubPhrase == null && !DataController.MovieController.InUse)
@@ -3265,6 +3304,13 @@ namespace TaymadeEntities.ViewModels
                         TotalPages = tempList.TotalPages;
                         SkipCount = TotalPages / 5;
                         PagedResults.Add(tempList);
+                    }
+
+                    CurrentMovie = GetLastSelectedMovie();
+
+                    if (DgMovies != null)
+                    {
+                        DgMovies.LayoutUpdated += dgMovies_LayoutUpdated;
                     }
 
 
@@ -3323,17 +3369,25 @@ namespace TaymadeEntities.ViewModels
                     {
                         dg.ScrollIntoView(CurrentMovie, null);
                     });
-                    
+
                 }
             }
 
             return true;
         }
 
-        public void GetMovieList(bool forceReload)
+        public async void GetMovieList(bool forceReload)
         {
             if (forceReload)
+            {
                 backgroundMovieGetter.AllowReload = true;
+                DataController.MovieProperties.LastPage = 1;
+                DataController.MovieProperties.Save();
+            }
+            string? subPhraseCompKey = null;
+            if (CurrentSubPhrase != null) subPhraseCompKey = CurrentSubPhrase.COMPKEY; MovieCount = DataController.MovieController.GetMovieCountByGenre(CurrentPhrase.COMPKEY, subPhraseCompKey);
+            TotalPages = (int)Math.Ceiling((double)MovieCount / PageSize);
+
             GetMovieList();
         }
 
@@ -3594,10 +3648,27 @@ namespace TaymadeEntities.ViewModels
             MTSConverted = false;
         }
 
-        //public void LastMovie()
-        //{
-        //    // get last id from MovieProperties
-        //    int? lastId = DataController.MovieProperties.LastMoveID;
+        public int? GetLastMovieId()
+        {
+            // get last id from MovieProperties
+            int? lastId = DataController.MovieProperties.LastMoveID;
+            return lastId;
+        }
+
+        public Movies? GetLastSelectedMovie()
+        {
+            Movies? retVal = null;
+            int? lastId = GetLastMovieId();
+            if (lastId.HasValue)
+            {
+                retVal = MovieList.Where(m => m.Id == lastId).FirstOrDefault();
+
+            }
+            return retVal;
+        }
+
+
+
         /// <summary>
         /// Moves to current.
         /// </summary>

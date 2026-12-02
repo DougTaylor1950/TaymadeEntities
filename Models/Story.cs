@@ -349,8 +349,18 @@ namespace TaymadeEntities.Models
             {
                 this.RaiseAndSetIfChanged(ref authorItem, value);
 
+                if (this.Authors != null && this.Authors.Count > 0)
+                {
+                    StoryAuthor? storyAuth = this.Authors.FirstOrDefault();
+                    if (storyAuth != null)
+                    {
+                        authorItem = storyAuth.Author;
+                    }
+                }
+
                 if (authorItem != null && authorItem.Id != 1)
                 {
+                    
                     StoryAuthor? storyAuthor = DataController.StoryController.GetAuthorById(authorItem.Id);
                     if (storyAuthor == null)
                     {
@@ -362,6 +372,7 @@ namespace TaymadeEntities.Models
                         }
                     }
                 }
+                this.RaisePropertyChanged(nameof(AuthorItem));
             }
         }
 
