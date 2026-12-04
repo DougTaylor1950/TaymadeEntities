@@ -264,6 +264,8 @@ namespace TaymadeEntities.ViewModels
 
             // no actions taken after return
 
+            this.Authors = new ObservableCollection<Author>(DataController.StoryController.GetAuthors());
+
         }
 
         #endregion Constructors
@@ -302,10 +304,20 @@ namespace TaymadeEntities.ViewModels
             set => this.RaiseAndSetIfChanged(ref author, value);
         }
 
-        public Author CurrentAuthor
+        public Author? CurrentAuthor
         {
             get => currentAuthor;
-            set => this.RaiseAndSetIfChanged(ref currentAuthor, value);
+            set
+            {
+                this.RaiseAndSetIfChanged(ref currentAuthor, value);
+
+                if (value != null && CurrentStory != null && CurrentStory.IDAuthor != value.Id)
+                {
+                    CurrentStory.IDAuthor = value.Id;
+                    CurrentStory.AuthorItem = value;
+                    CurrentStory.Save();
+                }
+            }
         }
 
         /// <summary>
@@ -388,10 +400,11 @@ namespace TaymadeEntities.ViewModels
 
                     CurrentAuthorIndex = this.Authors.IndexOf(this.CurrentStory.AuthorItem);
                 }
-                
+                if (this.CurrentStory?.IDAuthor != null)
+                {
                     Author author = this.Authors.FirstOrDefault(x => x.Id == this.CurrentStory.IDAuthor);
                     CurrentAuthorIndex = this.Authors.IndexOf(author);
-                
+                }
 
 
                 //this.CreateNewHierachy(value);
@@ -403,6 +416,8 @@ namespace TaymadeEntities.ViewModels
             get => currentAuthorIndex; 
             set => this.RaiseAndSetIfChanged(ref currentAuthorIndex, value); 
         }
+
+       
 
         public TaymadeEntities.Models.PhraseEntry? FieldPhrase { get; set; }
         public string? FieldSearch { get => fieldSearch; set => this.RaiseAndSetIfChanged(ref fieldSearch, value); }
